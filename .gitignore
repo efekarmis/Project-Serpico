@@ -1,0 +1,99 @@
+# Created by https://www.toptal.com/developers/gitignore
+# Edit at https://www.toptal.com/developers/gitignore?templates=python,anaconda,visualstudiocode,jupyter-notebooks
+
+### Anaconda ###
+.conda/
+.history
+conda-meta/
+pkgs/
+envs/
+
+# Anaconda-specific environment files
+/serpico_main_env/
+/data_simulator_env/
+/simulator/serpico_simulator_env/
+
+
+### Jupyter Notebooks ###
+.ipynb_checkpoints/
+*.ipynb.bak
+
+
+### Python ###
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# PyInstaller
+# Usually these files are written by a python script from a template
+# before PyInstaller builds the exe, so as to inject date/other infos into it.
+*.manifest
+*.spec
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Unit test / coverage reports
+htmlcov/
+.tox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+.hypothesis/
+.pytest_cache/
+
+# User-specific configurations
+.python-version
+.env
+.venv/
+venv/
+ENV/
+env.bak
+venv.bak
+
+
+### VisualStudioCode ###
+.vscode/
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+*.code-workspace
+
+
+### Project Specific ###
+# Data files
+data/raw/
+data/processed/
+models/ # Eğitilmiş model dosyaları (genellikle büyük olurlar)
+
+# Operating System Files
+.DS_Store
+Thumbs.db
+
+# END of gitignore
