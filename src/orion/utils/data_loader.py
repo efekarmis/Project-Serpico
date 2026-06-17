@@ -73,6 +73,18 @@ def load_predictions():
     return pd.read_csv(path)
 
 
+@st.cache_data(ttl=3600)
+def load_predictions_v1_final():
+    """
+    Donmuş v1 referans tahminlerini yükler (test_predictions_v1_FINAL.csv).
+    Bu dosya salt-okunur ve bir daha asla otomatik üretilip üzerine
+    yazılmaz — sadece Senaryo Analizi'nin canlı metrik hesaplaması
+    bu dosyayı okur (mutable test_predictions.csv'yi DEĞİL).
+    """
+    path = os.path.join(PROCESSED_DIR, 'test_predictions_v1_FINAL.csv')
+    return pd.read_csv(path)
+
+
 def get_cluster_transactions(predictions, customer_ids):
     """
     Seçilen kümenin müşterilerine ait test işlemlerini filtreler.

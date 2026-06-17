@@ -2,31 +2,28 @@
 Orion Dashboard — Senaryo Analizi Bileşeni
 ============================================
 GNN vs XGBoost AUPRC/AUROC karşılaştırma grafiklerini render eder.
-10. Deney (Production) sonuçları.
+
+Sayılar hardcoded DEĞİL: data/processed/test_predictions_v1_FINAL.csv
+(donmuş v1 referansı) üzerinden utils/scenario_metrics.py ile anlık
+hesaplanır. Mantık sentinel/train_golden_test.py::per_scenario_metrics
+ile birebir aynıdır.
 """
 
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 import streamlit as st
 
-
-# 10. Deney (Production Model) sonuçları
-SCENARIO_RESULTS = {
-    'scenarios': ['S1\nYüksek Tutar', 'S2\nComp. Terminal', 'S3\nHesap Çalma',
-                  'S4\nOrganize Çete', 'S5\nKurye Ağı'],
-    'xgb_auprc': [0.7636, 0.0050, 0.7508, 0.2052, 0.4078],
-    'gnn_auprc': [0.8135, 0.0058, 0.8297, 0.2938, 0.4383],
-    'xgb_auroc': [0.9904, 0.4678, 0.9347, 0.7136, 0.8175],
-    'gnn_auroc': [0.9990, 0.4817, 0.9622, 0.8257, 0.8754],
-}
+from utils.data_loader import load_predictions_v1_final
+from utils.scenario_metrics import compute_scenario_results
 
 
 def render_scenario_analysis():
-    """GNN vs XGBoost senaryo bazlı karşılaştırma."""
+    """GNN vs XGBoost senaryo bazlı karşılaştırma (canlı hesaplanmış)."""
 
-    st.markdown("#### 📊 GNN (Sentinel) vs XGBoost — 10. Deney Sonuçları")
+    st.markdown("#### 📊 GNN (Sentinel) vs XGBoost — Altın Test Sonuçları (canlı hesaplama)")
 
-    data = SCENARIO_RESULTS
+    predictions = load_predictions_v1_final()
+    data = compute_scenario_results(predictions)
 
     fig = make_subplots(
         rows=1, cols=2,
@@ -91,19 +88,26 @@ def render_scenario_analysis():
 
     fig.update_yaxes(range=[0, 1.05], gridcolor='rgba(255,255,255,0.05)')
 
-    # S4/S5 vurgu annotasyonları
-    fig.add_annotation(
-        x='S4\nOrganize Çete', y=0.2938,
-        text='🏆 +43%', showarrow=True,
-        arrowhead=2, font=dict(color='#fbbf24', size=11),
-        row=1, col=1,
-    )
+    # ── S4 vurgu annotasyonu (canlı hesaplanan lift) ──
+    s4_idx = data['scenarios'].index('S4\nOrganize Çete')
+    s4_lift = data['auprc_lift'][s4_idx]
+    s4_delta_auroc = data['auroc_delta'][s4_idx]
+    if s4_lift is not None:
+        fig.add_annotation(
+            x=data['scenarios'][s4_idx], y=data['gnn_auprc'][s4_idx],
+            text=f'🏆 {s4_lift:+.0f}%', showarrow=True,
+            arrowhead=2, font=dict(color='#fbbf24', size=11),
+            row=1, col=1,
+        )
 
     st.plotly_chart(fig, use_container_width=True, key='scenario_chart')
 
-    # Açıklama
+    # ── Açıklama (canlı hesaplanan değerlerle) ──
+    s5_idx = data['scenarios'].index('S5\nKurye Ağı')
+    s5_delta_auroc = data['auroc_delta'][s5_idx]
     st.caption(
         "💡 GNN (Sentinel), topolojik fraud senaryolarında (S4, S5) "
         "XGBoost'a karşı belirgin üstünlük göstermektedir. "
-        "S4 AUPRC'de +43% lift, S4 AUROC'ta +0.11 puan fark."
+        f"S4 AUPRC'de {s4_lift:+.0f}% lift, S4 AUROC'ta {s4_delta_auroc:+.2f} puan fark "
+        f"(S5 AUROC'ta {s5_delta_auroc:+.2f} puan)."
     )
